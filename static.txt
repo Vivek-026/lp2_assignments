@@ -1,0 +1,49 @@
+#!/bin/bash
+# 1. Install and start Nginx
+dnf update -y
+dnf install nginx -y
+systemctl start nginx
+systemctl enable nginx
+
+# 2. Create the Calculator HTML in one shot
+cat << 'EOF' > /usr/share/nginx/html/index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AWS Calculator</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #2c3e50; margin: 0; }
+        .calc { background: #34495e; padding: 20px; border-radius: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        #res { width: 100%; height: 50px; font-size: 24px; margin-bottom: 10px; text-align: right; padding: 10px; box-sizing: border-box; border: none; border-radius: 5px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        button { padding: 20px; font-size: 18px; border: none; border-radius: 5px; cursor: pointer; background: #95a5a6; color: white; }
+        button:hover { background: #7f8c8d; }
+        .op { background: #f39c12; }
+        .eq { background: #27ae60; grid-column: span 2; }
+        .cl { background: #c0392b; grid-column: span 2; }
+    </style>
+</head>
+<body>
+    <div class="calc">
+        <input type="text" id="res" disabled>
+        <div class="grid">
+            <button class="cl" onclick="d.value=''">C</button>
+            <button class="op" onclick="d.value+='/'">/</button>
+            <button class="op" onclick="d.value+='*'">*</button>
+            <button onclick="d.value+='7'">7</button><button onclick="d.value+='8'">8</button><button onclick="d.value+='9'">9</button>
+            <button class="op" onclick="d.value+='-'">-</button>
+            <button onclick="d.value+='4'">4</button><button onclick="d.value+='5'">5</button><button onclick="d.value+='6'">6</button>
+            <button class="op" onclick="d.value+='+'">+</button>
+            <button onclick="d.value+='1'">1</button><button onclick="d.value+='2'">2</button><button onclick="d.value+='3'">3</button>
+            <button class="eq" onclick="try{d.value=eval(d.value)}catch(e){d.value='Error'}">=</button>
+            <button onclick="d.value+='0'">0</button><button onclick="d.value+='.'">.</button>
+        </div>
+    </div>
+    <script>const d = document.getElementById('res');</script>
+</body>
+</html>
+EOF
+
+# 3. Set Permissions
+chown nginx:nginx /usr/share/nginx/html/index.html
+chmod 644 /usr/share/nginx/html/index.html
